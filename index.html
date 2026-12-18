@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Долина Костей — загробная ферма</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="game-container"></div>
+
+<div id="topbar" class="rpg-frame">
+  <div class="hud-avatar" id="hudAvatar"></div>
+  <div class="hud-main">
+    <div class="hud-row">
+      <span class="hud-name">Безымянный</span>
+      <span id="lvl">⭐ Уровень 1</span>
+      <span class="hud-chip"><span class="coin"></span><span id="shardsNum">0</span></span>
+      <span class="hud-chip" id="day">🌙 День 1</span>
+    </div>
+    <div class="hud-row">
+      <div class="xpbar"><div id="xpfill"></div></div>
+      <span id="xptext">0/120 XP</span>
+    </div>
+  </div>
+</div>
+
+<button id="resetBtn" title="Удалить сохранение и начать заново">↺ сброс</button>
+
+<div id="dialog" class="rpg-frame">
+  <div id="dlgName">NPC</div>
+  <div id="dlgBody">
+    <div id="dlgPortrait"><img id="dlgPic" alt=""></div>
+    <div id="dlgTextWrap">
+      <div id="dlgText"></div>
+      <div id="dlgHint"></div>
+    </div>
+  </div>
+</div>
+
+<div id="prompt"></div>
+<div id="toast"></div>
+<div id="levelup"></div>
+<div id="hotbar" class="rpg-frame"></div>
+<div id="slotName">Мотыга</div>
+
+<div id="keyhints">
+  <div class="kh-group">
+    <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span class="kh-label">ходьба</span>
+  </div>
+  <div class="kh-group">
+    <kbd>E</kbd><span class="kh-label">действие</span>
+  </div>
+  <div class="kh-group">
+    <kbd>1</kbd><span class="kh-label">–</span><kbd>6</kbd><span class="kh-label">слоты</span>
+  </div>
+  <button id="khToggle" title="Свернуть подсказки">«</button>
+</div>
+
+<div id="sleepMenu">
+  <div class="panel rpg-frame">
+    <div class="ttl"> Лечь спать?</div>
+    <div class="desc">Ночь сменится днём, политые грядки подрастут.<br>Полив даёт двойной день роста.</div>
+    <div class="btns">
+      <button id="sleepYes" class="pixel-btn"> Спать</button>
+      <button id="sleepNo" class="pixel-btn">Отмена</button>
+    </div>
+  </div>
+</div>
+<div id="nightfade"><div class="moon">🌙</div><div class="txt" id="nightTxt">День 1</div><div class="sub">кости отдыхают, урожай растёт…</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script>
+<script>
+  if (typeof Phaser === 'undefined') {
+    document.write('<script src="vendor/phaser.min.js"><\/script>');
+  }
+</script>
+
+
+<script src="js/config.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/sleep.js"></script>
+<script src="js/home.js"></script>
+<script src="js/game.js"></script>
+<script src="js/boot.js"></script>
+
+</body>
+</html>

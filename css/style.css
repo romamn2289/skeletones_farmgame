@@ -1,0 +1,392 @@
+  :root {
+    --wood:        #2b211e;
+    --wood-light:  #3a2c26;
+    --wood-dark:   #1b1412;
+    --slate:       #1e1b24;
+    --bone:        #d8cbb8;
+    --bone-dim:    #8f8272;
+    --bone-shadow: #6b5644;
+    --amber:       #e09f3e;
+    --amber-dark:  #a86f24;
+    --emerald:     #4ecdc4;
+    --emerald-dk:  #2b7f7a;
+    --red:         #c8423a;
+    --red-dark:    #8e2a24;
+    --outline:     #100b0a;
+  }
+
+  * { box-sizing: border-box; image-rendering: pixelated; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    background: var(--slate);
+    color: var(--bone);
+    font-family: 'PixelSoul';
+    font-size: 15px;
+    letter-spacing: .3px;
+    -webkit-font-smoothing: none;
+    font-smooth: never;
+  }
+
+  #game-container { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  /* рамка вокруг игрового поля — двойной пиксельный контур, без радиусов */
+  #game-container canvas {
+    border: 0;
+    box-shadow:
+      0 0 0 2px var(--bone),
+      0 0 0 4px var(--outline),
+      0 6px 0 4px var(--outline);
+    image-rendering: pixelated;
+  }
+
+  .rpg-frame {
+    position: relative;
+    background-color: var(--wood);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 2px, transparent 2px 7px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.022) 0 3px, transparent 3px 11px);
+    border: 0;
+    box-shadow:
+      inset 0 0 0 2px var(--bone),
+      inset 0 0 0 4px var(--bone-shadow),
+      inset 0 0 0 6px rgba(0,0,0,.45),
+      0 0 0 2px var(--outline),
+      0 5px 0 2px var(--outline);
+  }
+  /* внутренние уголки-заклёпки из кости */
+  .rpg-frame::before {
+    content: '';
+    position: absolute; inset: 6px; pointer-events: none;
+    background:
+      linear-gradient(var(--bone), var(--bone)) left 0 top 0 / 4px 4px no-repeat,
+      linear-gradient(var(--bone), var(--bone)) right 0 top 0 / 4px 4px no-repeat,
+      linear-gradient(var(--bone), var(--bone)) left 0 bottom 0 / 4px 4px no-repeat,
+      linear-gradient(var(--bone), var(--bone)) right 0 bottom 0 / 4px 4px no-repeat;
+    opacity: .55;
+  }
+
+  #topbar {
+    position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+    z-index: 10; display: flex; align-items: stretch; gap: 0;
+    padding: 8px 10px; white-space: nowrap;
+  }
+  /* аватар-череп в рамке */
+  .hud-avatar {
+    width: 46px; height: 46px; flex: 0 0 auto; margin-right: 10px;
+    background: var(--slate);
+    box-shadow:
+      inset 0 0 0 2px var(--amber),
+      inset 0 0 0 4px var(--outline),
+      0 0 0 2px var(--outline);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; line-height: 1;
+  }
+  .hud-avatar > svg { width: 30px; height: 30px; display: block; }
+  .hud-main { display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+  .hud-row { display: flex; align-items: center; gap: 10px; }
+  .hud-name { font-size: 13px; color: var(--amber); text-shadow: 1px 1px 0 var(--outline); }
+
+  #lvl {
+    font-size: 13px; font-weight: 700; color: var(--bone);
+    text-shadow: 1px 1px 0 var(--outline);
+  }
+
+  /*бар опыта*/
+  .xpbar {
+    width: 148px; height: 14px; position: relative;
+    background: var(--wood-dark);
+    box-shadow:
+      inset 0 0 0 2px var(--outline),
+      0 0 0 2px var(--bone-shadow);
+    overflow: hidden;
+    padding: 2px;
+  }
+  #xpfill {
+    height: 100%; width: 0%;
+    background-color: var(--emerald);
+    background-image:
+      repeating-linear-gradient(90deg,
+        rgba(255,255,255,.32) 0 2px,
+        transparent 2px 6px),
+      repeating-linear-gradient(90deg,
+        var(--emerald) 0 5px,
+        var(--emerald-dk) 5px 6px);
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.22);
+    transition: width .22s steps(8, end);
+  }
+  #xptext {
+    font-size: 12px; color: var(--bone-dim);
+    text-shadow: 1px 1px 0 var(--outline);
+  }
+
+  /* монеты и день - маленькие пиксельные чипы */
+  .hud-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 7px; font-size: 12px; color: var(--bone);
+    background: var(--wood-dark);
+    box-shadow: inset 0 0 0 1px var(--bone-shadow), 0 0 0 1px var(--outline);
+    text-shadow: 1px 1px 0 var(--outline);
+  }
+  .coin {
+    width: 9px; height: 9px; display: inline-block;
+    background: var(--amber);
+    box-shadow: inset -2px -2px 0 var(--amber-dark), inset 2px 2px 0 #f5d08a;
+  }
+  #day { color: var(--emerald); }
+
+  /* кнопка сброса - убрана в правый верхний угол, тихая до наведения */
+  #resetBtn {
+    position: fixed; top: 10px; right: 10px; z-index: 11;
+    padding: 5px 9px; cursor: pointer;
+    font-family: 'PixelSoul'; font-size: 11px; color: var(--bone-dim);
+    background: var(--wood);
+    border: 0;
+    box-shadow:
+      inset 0 0 0 2px var(--bone-shadow),
+      0 0 0 2px var(--outline),
+      0 3px 0 2px var(--outline);
+    opacity: .55;
+    transition: opacity .12s steps(2, end), color .12s steps(2, end);
+  }
+  #resetBtn:hover, #resetBtn:focus-visible {
+    opacity: 1; color: var(--amber);
+    box-shadow:
+      inset 0 0 0 2px var(--amber),
+      0 0 0 2px var(--outline),
+      0 3px 0 2px var(--outline);
+  }
+  #resetBtn:active {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 0 0 2px var(--amber),
+      0 0 0 2px var(--outline),
+      0 1px 0 2px var(--outline);
+  }
+
+  #hotbar {
+    position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+    z-index: 10; display: flex; align-items: flex-end; gap: 0;
+    padding: 7px 8px;
+  }
+  .slot {
+    width: 56px; height: 56px; position: relative; cursor: pointer;
+    margin: 0 2px;
+    background: var(--wood-dark);
+    box-shadow:
+      inset 2px 2px 0 rgba(0,0,0,.55),
+      inset -2px -2px 0 rgba(255,255,255,.07),
+      inset 0 0 0 2px var(--bone-shadow),
+      0 0 0 2px var(--outline);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .slot:hover { box-shadow:
+      inset 2px 2px 0 rgba(0,0,0,.55),
+      inset -2px -2px 0 rgba(255,255,255,.1),
+      inset 0 0 0 2px var(--bone),
+      0 0 0 2px var(--outline); }
+  /* активный слот*/
+  .slot.selected {
+    background: var(--wood);
+    box-shadow:
+      inset 0 0 0 3px var(--red),
+      inset 3px 3px 0 rgba(0,0,0,.45),
+      0 0 0 2px var(--outline),
+      0 0 0 4px var(--red-dark);
+    transform: translateY(-2px);
+  }
+  .slot .icon { width: 26px; height: 26px; display: block; filter: drop-shadow(1px 1px 0 var(--outline)); }
+  .slot .icon svg { display: block; }
+  .slot .key {
+    position: absolute; top: 1px; left: 3px;
+    font-size: 10px; color: var(--bone-dim);
+    text-shadow: 1px 1px 0 var(--outline);
+  }
+  .slot.selected .key { color: var(--bone); }
+  .slot .count {
+    position: absolute; right: 3px; bottom: 1px;
+    font-size: 12px; font-weight: 700; color: var(--amber);
+    text-shadow: 1px 1px 0 var(--outline);
+  }
+  /* название предмета появляется под панелью при выборе */
+  #slotName {
+    position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%);
+    z-index: 9; font-size: 12px; color: var(--bone);
+    background: var(--wood); padding: 3px 10px; pointer-events: none;
+    box-shadow: inset 0 0 0 2px var(--bone-shadow), 0 0 0 2px var(--outline);
+  }
+
+  /* Диалоговое окно */
+  #dialog {
+    position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+    width: min(620px, 94vw); z-index: 20; display: none;
+    padding: 16px 16px 12px;
+  }
+  #dialog.show { display: block; }
+  /* шильдик с именем */
+  #dlgName {
+    position: absolute; top: -14px; left: 14px;
+    padding: 3px 12px; font-size: 13px; font-weight: 700; color: var(--amber);
+    background: var(--wood-light);
+    text-shadow: 1px 1px 0 var(--outline);
+    box-shadow:
+      inset 0 0 0 2px var(--amber),
+      inset 0 0 0 4px rgba(0,0,0,.4),
+      0 0 0 2px var(--outline),
+      0 3px 0 2px var(--outline);
+  }
+  #dlgBody { display: flex; gap: 12px; align-items: flex-start; }
+  /* квадратныйпортрет */
+  #dlgPortrait {
+    flex: 0 0 auto; width: 72px; height: 72px; overflow: hidden;
+    background: var(--slate);
+    box-shadow:
+      inset 0 0 0 2px var(--bone),
+      inset 0 0 0 4px var(--outline),
+      0 0 0 2px var(--outline),
+      0 3px 0 2px var(--outline);
+    display: flex; align-items: center; justify-content: center;
+  }
+  #dlgPortrait img {
+    width: 100%; height: 100%; object-fit: cover;
+    image-rendering: pixelated; transform: scale(1.6) translateY(5%);
+  }
+  #dialog.no-portrait #dlgPortrait { display: none; }
+  #dlgTextWrap { flex: 1 1 auto; min-width: 0; position: relative; }
+  #dlgText {
+    min-height: 54px; font-size: 15px; line-height: 1.45; color: var(--bone);
+    padding-right: 18px; text-shadow: 1px 1px 0 var(--outline);
+  }
+  /* мигающий пиксельный треугольник-индикатор */
+  #dlgHint {
+    position: absolute; right: 2px; bottom: 0;
+    width: 0; height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 7px solid var(--amber);
+    animation: blink 1s steps(1, end) infinite;
+  }
+  @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .12; } }
+
+  #prompt {
+    position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+    z-index: 19; display: none; padding: 5px 12px; font-size: 13px;
+    background: var(--wood); color: var(--bone);
+    white-space: nowrap; text-shadow: 1px 1px 0 var(--outline);
+    box-shadow:
+      inset 0 0 0 2px var(--bone),
+      inset 0 0 0 4px var(--bone-shadow),
+      0 0 0 2px var(--outline),
+      0 3px 0 2px var(--outline);
+  }
+
+  #toast {
+    position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
+    z-index: 30; padding: 6px 14px; font-size: 13px; opacity: 0;
+    pointer-events: none; max-width: 90vw; text-align: center;
+    color: var(--bone); background: var(--wood);
+    text-shadow: 1px 1px 0 var(--outline);
+    box-shadow:
+      inset 0 0 0 2px var(--bone),
+      inset 0 0 0 4px var(--bone-shadow),
+      0 0 0 2px var(--outline),
+      0 4px 0 2px var(--outline);
+    transition: opacity .15s steps(2, end);
+  }
+  #toast.on { opacity: 1; }
+  #levelup {
+    position: fixed; top: 34%; left: 50%; transform: translate(-50%, -50%);
+    z-index: 40; font-size: 32px; font-weight: 700; color: var(--amber);
+    text-shadow:
+      2px 2px 0 var(--outline), -2px 2px 0 var(--outline),
+      2px -2px 0 var(--outline), -2px -2px 0 var(--outline),
+      0 4px 0 var(--outline);
+    opacity: 0; pointer-events: none; transition: opacity .2s steps(3, end); text-align: center;
+  }
+  #levelup.show { opacity: 1; }
+
+  #keyhints {
+    position: fixed; bottom: 12px; left: 12px; z-index: 6;
+    display: flex; align-items: center; gap: 4px;
+    padding: 5px 7px;
+    background: var(--wood); opacity: .85;
+    box-shadow:
+      inset 0 0 0 2px var(--bone-shadow),
+      0 0 0 2px var(--outline),
+      0 3px 0 2px var(--outline);
+    transition: opacity .12s steps(2, end);
+  }
+  #keyhints.hidden .kh-group { display: none; }
+  #keyhints.hidden { padding: 3px 5px; opacity: .45; }
+  .kh-group { display: flex; align-items: center; gap: 3px; }
+  .kh-group + .kh-group { margin-left: 6px; }
+  kbd {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 17px; height: 17px; padding: 0 3px;
+    font-family: 'PixelSoul'; font-size: 10px; color: var(--bone);
+    background: var(--wood-light);
+    box-shadow:
+      inset 0 -2px 0 rgba(0,0,0,.5),
+      inset 0 0 0 1px var(--bone-shadow),
+      0 0 0 1px var(--outline);
+  }
+  .kh-label { font-size: 10px; color: var(--bone-dim); margin-left: 2px; }
+  #khToggle {
+    cursor: pointer; font-family: 'PixelSoul'; font-size: 11px;
+    color: var(--bone-dim); background: transparent; border: 0;
+    padding: 0 2px; margin-left: 4px;
+  }
+  #khToggle:hover { color: var(--amber); }
+
+  #sleepMenu {
+    position: fixed; inset: 0; z-index: 45; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(16, 11, 10, .78);
+  }
+  #sleepMenu.on { display: flex; }
+  #sleepMenu .panel { width: min(400px, 90vw); padding: 22px 22px 18px; text-align: center; }
+  #sleepMenu .ttl { font-size: 20px; font-weight: 700; color: var(--amber); margin-bottom: 10px; text-shadow: 2px 2px 0 var(--outline); }
+  #sleepMenu .desc { font-size: 13px; line-height: 1.6; color: var(--bone); margin-bottom: 18px; }
+  #sleepMenu .btns { display: flex; gap: 10px; justify-content: center; }
+  .pixel-btn {
+    padding: 8px 18px; cursor: pointer; font-family: 'PixelSoul'; font-size: 13px;
+    color: var(--bone); background: var(--wood-light); border: 0;
+    box-shadow:
+      inset 0 0 0 2px var(--bone-shadow),
+      0 0 0 2px var(--outline),
+      0 4px 0 2px var(--outline);
+  }
+  .pixel-btn:hover { color: var(--amber); box-shadow:
+      inset 0 0 0 2px var(--amber),
+      0 0 0 2px var(--outline),
+      0 4px 0 2px var(--outline); }
+  .pixel-btn:active { transform: translateY(2px); box-shadow:
+      inset 0 0 0 2px var(--bone-shadow),
+      0 0 0 2px var(--outline),
+      0 2px 0 2px var(--outline); }
+  #sleepYes { color: var(--amber); box-shadow:
+      inset 0 0 0 2px var(--amber),
+      0 0 0 2px var(--outline),
+      0 4px 0 2px var(--outline); }
+
+  #nightfade {
+    position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 10px;
+    background: #0d0a12;
+    opacity: 0; pointer-events: none; transition: opacity .4s steps(4, end);
+  }
+  #nightfade.on { opacity: 1; }
+  #nightfade .moon { font-size: 42px; }
+  #nightfade .txt {
+    font-size: 26px; color: var(--bone); letter-spacing: 3px;
+    text-shadow: 2px 2px 0 var(--outline);
+  }
+  #nightfade .sub { font-size: 12px; color: var(--bone-dim); letter-spacing: 1px; }
+
+  @media (max-width: 980px) { #keyhints { opacity: .5; } }
+  @media (max-width: 760px) {
+    #topbar { padding: 6px 8px; } .xpbar { width: 84px; } #xptext { display: none; }
+    .hud-avatar { width: 36px; height: 36px; font-size: 18px; }
+    .slot { width: 44px; height: 44px; } .slot .icon { font-size: 18px; }
+    #dialog { bottom: 82px; padding: 12px; } #dlgPortrait { width: 54px; height: 54px; }
+    #keyhints { display: none; }
+    #slotName { display: none; }
+  }
